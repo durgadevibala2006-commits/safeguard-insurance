@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Insurance Analytics | Secure Login</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* LOGIN CONTAINER */
+        .login-wrapper {
+            width: 100%;
+            max-width: 460px;
+            transition: all 0.3s ease;
+        }
+        .login-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+            padding: 2rem 2rem 2.2rem;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .brand-icon {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .brand-icon i {
+            font-size: 48px;
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .login-card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            color: #0f2b5e;
+            margin-bottom: 0.5rem;
+        }
+        .login-sub {
+            text-align: center;
+            color: #5b6e8c;
+            font-size: 0.85rem;
+            margin-bottom: 1.8rem;
+        }
+        .input-field {
+            margin-bottom: 1.4rem;
+        }
+        .input-field label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: #1e293b;
+        }
+        .input-field input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 28px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: #fefefe;
+        }
+        .input-field input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+        .login-btn {
+            width: 100%;
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        .login-btn:hover {
+            background: #2563eb;
+        }
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .demo-note {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 20px;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #4b5563;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* DASHBOARD STYLES (originally from previous component) */
+        .dashboard-container {
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            display: none;
+        }
+        .dashboard-header {
+            margin-bottom: 24px;
+        }
+        .dashboard-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .dashboard-header p {
+            color: #475569;
+            margin-top: 6px;
+            font-size: 0.9rem;
+        }
+        .logout-top {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+        .logout-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.8rem;
+        }
+        .logout-btn:hover {
+            background: #fee2e2;
+            border-color: #f87171;
+            color: #b91c1c;
+        }
+        .kpi-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 24px;
+            flex: 1;
+            min-width: 160px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #e9eef3;
+        }
+        .kpi-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #5b6e8c;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .kpi-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #0f3b7a;
+            line-height: 1.2;
+        }
+        .filter-bar {
+            background: white;
+            border-radius: 20px;
+            padding: 16px 24px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 150px;
+        }
+        .filter-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        .filter-group select, .filter-group input {
+            padding: 8px 14px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 0.85rem;
+        }
+        .reset-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-left: auto;
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid #eef2f6;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 18px 24px 8px 24px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            justify-content: space-between;
+        }
+        .card-body {
+            padding: 16px 20px 20px 20px;
+        }
+        .full-width {
+            grid-column: span 2;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #eef2f8;
+        }
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .badge-yes { background: #fee2e2; color: #b91c1c; }
+        .badge-no { background: #e0f2fe; color: #0369a1; }
+        .pie-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas { max-height: 220px; max-width: 100%; }
+        @media (max-width: 900px) {
+            .grid-2col { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
+        .footnote {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.7rem;
+            color: #5f6c84;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-wrapper">
+    <div class="login-card">
+        <div class="brand-icon">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <h2>Insurance Analytics</h2>
+        <div class="login-sub">Secure access to operations dashboard</div>
+        <div class="input-field">
+            <label><i class="fas fa-user"></i> Email / Username</label>
+            <input type="text" id="loginUsername" placeholder="analyst@insure.com" value="demo@insure.com">
+        </div>
+        <div class="input-field">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••" value="password123">
+        </div>
+        <button class="login-btn" id="doLoginBtn"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+        <div id="loginErrorMessage" class="error-msg"></div>
+        <div class="demo-note">
+            <i class="fas fa-info-circle"></i> Demo credentials: any username/password (frontend demo).<br>
+            Click Sign In to access the full Insurance Dashboard with filters, KPIs & charts.
+        </div>
+    </div>
+</div>
+
+<!-- DASHBOARD (initially hidden) -->
+<div id="dashboardApp" class="dashboard-container">
+    <div class="logout-top">
+        <button class="logout-btn" id="logoutDashboardBtn"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    </div>
+    <div class="dashboard-header">
+        <h1><i class="fas fa-chart-line" style="color:#2563eb;"></i> Insurance Operations Dashboard</h1>
+        <p>Real-time claims & fraud analytics | Powered by Cognos-style insights</p>
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label><i class="fas fa-filter"></i> Policy Type</label>
+            <select id="filterPolicyType">
+                <option value="all">All Types</option>
+                <option value="Health">Health</option>
+                <option value="Life">Life</option>
+                <option value="Motor">Motor</option>
+                <option value="Property">Property</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label><i class="fas fa-flag"></i> Fraud Flag</label>
+            <select id="filterFraud">
+                <option value="all">All</option>
+                <option value="Yes">Yes (Fraudulent)</option>
+                <option value="No">No (Genuine)</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label><i class="fas fa-chart-simple"></i> Claim Status</label>
+            <select id="filterStatus">
+                <option value="all">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Settled">Settled</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label><i class="fas fa-calendar"></i> Month (1-12)</label>
+            <input type="number" id="filterMonth" min="1" max="12" placeholder="Any" value="">
+        </div>
+        <button class="reset-btn" id="resetFiltersBtn"><i class="fas fa-undo-alt"></i> Reset Filters</button>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label"><i class="fas fa-id-card"></i> Policy ID</div><div class="kpi-value" id="kpiPolicyCount">0</div><div class="kpi-sub">Total distinct policies</div></div>
+        <div class="kpi-card"><div class="kpi-label"><i class="fas fa-file-invoice"></i> Claim ID</div><div class="kpi-value" id="kpiClaimCount">0</div><div class="kpi-sub">Total claims</div></div>
+        <div class="kpi-card"><div class="kpi-label"><i class="fas fa-exclamation-triangle"></i> Fraud Indicator Flag</div><div class="kpi-value" id="kpiFraudCount">0</div><div class="kpi-sub">Suspicious claims</div></div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="grid-2col">
+        <div class="card">
+            <div class="card-header"><span><i class="fas fa-chart-bar"></i> Claim ID by Policy Type</span></div>
+            <div class="card-body"><canvas id="policyTypeChart" width="400" height="250" style="max-height:260px; width:100%"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><span><i class="fas fa-chart-line"></i> Claim ID by Month (trend)</span></div>
+            <div class="card-body"><canvas id="monthlyChart" width="400" height="250" style="max-height:260px; width:100%"></canvas></div>
+        </div>
+    </div>
+
+    <div class="grid-2col">
+        <div class="card">
+            <div class="card-header"><span><i class="fas fa-chart-pie"></i> Claim Status</span></div>
+            <div class="card-body pie-container"><canvas id="statusPieChart" width="200" height="200" style="max-height:200px"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><span><i class="fas fa-table-list"></i> Agent Name, Policy ID, Claim ID & Fraud Indicator</span></div>
+            <div class="card-body" style="overflow-x: auto;">
+                <table id="claimsTable">
+                    <thead><tr><th>Agent Name</th><th>Policy ID</th><th>Claim ID</th><th>Fraud ID</th><th>Policy Type</th></tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="footnote"><i class="fas fa-chart-simple"></i> Dashboard filters affect all KPIs, charts & table. Data simulated from insurance operations.</div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // MOCK INSURANCE DATA (based on screenshot + realistic expansion)
+    // --------------------------------------------------------------
+    const rawData = [
+        { agent: "Alice Johnson", policyId: "POL00009", claimId: "CLM00009", fraud: "No", policyType: "Life", claimStatus: "Settled", month: 3 },
+        { agent: "Bob Williams", policyId: "POL00068", claimId: "CLM00068", fraud: "Yes", policyType: "Motor", claimStatus: "Pending", month: 5 },
+        { agent: "Carol Davis", policyId: "POL00088", claimId: "CLM00088", fraud: "No", policyType: "Health", claimStatus: "Settled", month: 2 },
+        { agent: "David Brown", policyId: "POL00110", claimId: "CLM00110", fraud: "Yes", policyType: "Property", claimStatus: "Rejected", month: 8 },
+        { agent: "Emma Wilson", policyId: "POL00139", claimId: "CLM00139", fraud: "No", policyType: "Life", claimStatus: "Pending", month: 7 },
+        { agent: "Frank Miller", policyId: "POL00215", claimId: "CLM00215", fraud: "Yes", policyType: "Motor", claimStatus: "Settled", month: 4 },
+        { agent: "Grace Lee", policyId: "POL00342", claimId: "CLM00342", fraud: "No", policyType: "Health", claimStatus: "Settled", month: 6 },
+        { agent: "Henry Clark", policyId: "POL00478", claimId: "CLM00478", fraud: "No", policyType: "Property", claimStatus: "Pending", month: 9 },
+        { agent: "Irene Martinez", policyId: "POL00501", claimId: "CLM00501", fraud: "Yes", policyType: "Life", claimStatus: "Rejected", month: 10 },
+        { agent: "James Rodriguez", policyId: "POL00623", claimId: "CLM00623", fraud: "No", policyType: "Motor", claimStatus: "Settled", month: 11 },
+        { agent: "Katherine Lewis", policyId: "POL00744", claimId: "CLM00744", fraud: "Yes", policyType: "Health", claimStatus: "Pending", month: 1 },
+        { agent: "Liam Walker", policyId: "POL00899", claimId: "CLM00899", fraud: "No", policyType: "Property", claimStatus: "Settled", month: 12 },
+        { agent: "Mia Hall", policyId: "POL00912", claimId: "CLM00912", fraud: "No", policyType: "Life", claimStatus: "Settled", month: 3 },
+        { agent: "Noah Young", policyId: "POL01045", claimId: "CLM01045", fraud: "Yes", policyType: "Motor", claimStatus: "Rejected", month: 6 },
+        { agent: "Olivia King", policyId: "POL01178", claimId: "CLM01178", fraud: "No", policyType: "Health", claimStatus: "Pending", month: 7 },
+        { agent: "Paul Scott", policyId: "POL01234", claimId: "CLM01234", fraud: "No", policyType: "Property", claimStatus: "Settled", month: 5 },
+        { agent: "Quinn Adams", policyId: "POL01321", claimId: "CLM01321", fraud: "Yes", policyType: "Life", claimStatus: "Settled", month: 9 },
+        { agent: "Rachel Baker", policyId: "POL01456", claimId: "CLM01456", fraud: "No", policyType: "Motor", claimStatus: "Pending", month: 2 },
+        { agent: "Samuel Green", policyId: "POL01567", claimId: "CLM01567", fraud: "No", policyType: "Health", claimStatus: "Settled", month: 4 },
+        { agent: "Tina Hill", policyId: "POL01678", claimId: "CLM01678", fraud: "Yes", policyType: "Property", claimStatus: "Rejected", month: 8 },
+        { agent: "Umar Khan", policyId: "POL01789", claimId: "CLM01789", fraud: "No", policyType: "Life", claimStatus: "Settled", month: 11 },
+        { agent: "Vera Liu", policyId: "POL01890", claimId: "CLM01890", fraud: "No", policyType: "Motor", claimStatus: "Pending", month: 10 },
+        { agent: "Will Carter", policyId: "POL01901", claimId: "CLM01901", fraud: "Yes", policyType: "Health", claimStatus: "Settled", month: 12 },
+        { agent: "Xena Brooks", policyId: "POL02012", claimId: "CLM02012", fraud: "No", policyType: "Property", claimStatus: "Rejected", month: 1 }
+    ];
+
+    // Global chart instances
+    let policyChart, monthlyChart, statusPieChart;
+
+    // Helper: apply filters
+    function getFilteredData() {
+        const policyTypeFilter = document.getElementById('filterPolicyType').value;
+        const fraudFilter = document.getElementById('filterFraud').value;
+        const statusFilter = document.getElementById('filterStatus').value;
+        const monthFilter = document.getElementById('filterMonth').value;
+        return rawData.filter(item => {
+            if (policyTypeFilter !== 'all' && item.policyType !== policyTypeFilter) return false;
+            if (fraudFilter !== 'all' && item.fraud !== fraudFilter) return false;
+            if (statusFilter !== 'all' && item.claimStatus !== statusFilter) return false;
+            if (monthFilter !== "" && item.month !== parseInt(monthFilter)) return false;
+            return true;
+        });
+    }
+
+    function updateKPIs(filteredData) {
+        const uniquePolicies = new Set(filteredData.map(d => d.policyId));
+        const totalClaims = filteredData.length;
+        const fraudClaims = filteredData.filter(d => d.fraud === "Yes").length;
+        document.getElementById('kpiPolicyCount').innerText = uniquePolicies.size;
+        document.getElementById('kpiClaimCount').innerText = totalClaims;
+        document.getElementById('kpiFraudCount').innerText = fraudClaims;
+    }
+
+    function updatePolicyChart(filteredData) {
+        const policyGroups = { "Health": 0, "Life": 0, "Motor": 0, "Property": 0 };
+        filteredData.forEach(item => { if(policyGroups[item.policyType] !== undefined) policyGroups[item.policyType]++; });
+        const labels = Object.keys(policyGroups);
+        const counts = Object.values(policyGroups);
+        if (policyChart) policyChart.destroy();
+        const ctx = document.getElementById('policyTypeChart').getContext('2d');
+        policyChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: labels, datasets: [{ label: 'Claim ID (Count)', data: counts, backgroundColor: '#3b82f6', borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+    }
+
+    function updateMonthlyChart(filteredData) {
+        const monthlyClaims = Array(12).fill(0);
+        filteredData.forEach(item => { if(item.month >=1 && item.month<=12) monthlyClaims[item.month-1]++; });
+        if (monthlyChart) monthlyChart.destroy();
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
+        monthlyChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], 
+                    datasets: [{ label: 'Claims per Month', data: monthlyClaims, borderColor: '#f97316', tension: 0.2, fill: true, backgroundColor: 'rgba(249,115,22,0.05)' }] },
+            options: { responsive: true }
+        });
+    }
+
+    function updateStatusPie(filteredData) {
+        const statusCount = { Pending: 0, Settled: 0, Rejected: 0 };
+        filteredData.forEach(item => { if(statusCount[item.claimStatus] !== undefined) statusCount[item.claimStatus]++; });
+        if (statusPieChart) statusPieChart.destroy();
+        const ctx = document.getElementById('statusPieChart').getContext('2d');
+        statusPieChart = new Chart(ctx, {
+            type: 'pie',
+            data: { labels: ['Pending', 'Settled', 'Rejected'], datasets: [{ data: [statusCount.Pending, statusCount.Settled, statusCount.Rejected], backgroundColor: ['#facc15', '#10b981', '#ef4444'] }] },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    function updateTable(filteredData) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        if (filteredData.length === 0) {
+            const row = tbody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = 5;
+            cell.textContent = 'No matching records found';
+            cell.style.textAlign = 'center';
+            return;
+        }
+        filteredData.forEach(item => {
+            const row = tbody.insertRow();
+            row.insertCell(0).textContent = item.agent;
+            row.insertCell(1).textContent = item.policyId;
+            row.insertCell(2).textContent = item.claimId;
+            const fraudCell = row.insertCell(3);
+            fraudCell.innerHTML = `<span class="badge ${item.fraud === 'Yes' ? 'badge-yes' : 'badge-no'}">${item.fraud === 'Yes' ? 'Yes ⚠️' : 'No ✓'}</span>`;
+            row.insertCell(4).textContent = item.policyType;
+        });
+    }
+
+    function renderDashboardChartsAndTable() {
+        const filtered = getFilteredData();
+        updateKPIs(filtered);
+        updatePolicyChart(filtered);
+        updateMonthlyChart(filtered);
+        updateStatusPie(filtered);
+        updateTable(filtered);
+    }
+
+    function bindDashboardEvents() {
+        const filters = ['filterPolicyType', 'filterFraud', 'filterStatus', 'filterMonth'];
+        filters.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', () => renderDashboardChartsAndTable());
+            if (id === 'filterMonth' && el) el.addEventListener('input', () => renderDashboardChartsAndTable());
+        });
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            document.getElementById('filterPolicyType').value = 'all';
+            document.getElementById('filterFraud').value = 'all';
+            document.getElementById('filterStatus').value = 'all';
+            document.getElementById('filterMonth').value = '';
+            renderDashboardChartsAndTable();
+        });
+    }
+
+    // ---------- LOGIC FOR LOGIN / LOGOUT ----------
+    const loginPage = document.getElementById('loginPage');
+    const dashboardApp = document.getElementById('dashboardApp');
+    const loginBtn = document.getElementById('doLoginBtn');
+    const logoutBtn = document.getElementById('logoutDashboardBtn');
+    const loginErrorSpan = document.getElementById('loginErrorMessage');
+
+    // Simple demo login: any non-empty username/password works (frontend simulation)
+    function performLogin() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        if (username === "" || password === "") {
+            loginErrorSpan.innerText = "❌ Please enter both username and password.";
+            return false;
+        }
+        // store fake session
+        localStorage.setItem('insurance_auth', 'true');
+        localStorage.setItem('insurance_user', username);
+        return true;
+    }
+
+    function logout() {
+        localStorage.removeItem('insurance_auth');
+        localStorage.removeItem('insurance_user');
+        dashboardApp.style.display = 'none';
+        loginPage.style.display = 'block';
+        // reset any dashboard filters to default after logout
+        if (document.getElementById('filterPolicyType')) {
+            document.getElementById('filterPolicyType').value = 'all';
+            document.getElementById('filterFraud').value = 'all';
+            document.getElementById('filterStatus').value = 'all';
+            document.getElementById('filterMonth').value = '';
+        }
+    }
+
+    function checkSessionAndShowDashboard() {
+        const isLogged = localStorage.getItem('insurance_auth') === 'true';
+        if (isLogged) {
+            loginPage.style.display = 'none';
+            dashboardApp.style.display = 'block';
+            renderDashboardChartsAndTable();   // initial render
+            bindDashboardEvents();
+        } else {
+            loginPage.style.display = 'block';
+            dashboardApp.style.display = 'none';
+        }
+    }
+
+    // Event: login button
+    loginBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const success = performLogin();
+        if (success) {
+            checkSessionAndShowDashboard();
+        }
+    });
+
+    // Allow Enter key on login fields
+    const handleLoginEnter = (e) => {
+        if (e.key === 'Enter' && loginPage.style.display !== 'none') {
+            loginBtn.click();
+        }
+    };
+    document.addEventListener('keypress', handleLoginEnter);
+
+    logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        logout();
+    });
+
+    // initial check
+    checkSessionAndShowDashboard();
+</script>
+</body>
+</html>
